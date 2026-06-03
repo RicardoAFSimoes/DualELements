@@ -18,9 +18,9 @@ import java.util.function.Consumer;
 
 public class GameEngine {
 
-    private final Player   humanPlayer;
-    private final AiPlayer aiPlayer;
-    private final Board    board;
+    private final Player humanPlayer;
+    private final Player aiPlayer;
+    private final Board board;
 
     private boolean humanTurn  = true;
     private int     turnNumber = 1;
@@ -34,7 +34,7 @@ public class GameEngine {
         this.humanPlayer = new HumanPlayer(playerName);
         this.aiPlayer    = new AiPlayer("AI - Oponente");
         this.board       = new Board();
-        this.logCallback = logCallback != null ? logCallback : _ -> {};
+        this.logCallback = logCallback != null ? logCallback : s -> {};
     }
 
     public void startGame() throws EmptyDeckException {
@@ -81,7 +81,7 @@ public class GameEngine {
 
         try {
             processAiTurn();
-        } catch (EmptyDeckException _) {log("O baralho do oponente esgotou! Vitória tua!");
+        } catch (EmptyDeckException e) {log("O baralho do oponente esgotou! Vitória tua!");
             isGameOver = true;
             winnerName = humanPlayer.getName();
         }
@@ -89,7 +89,7 @@ public class GameEngine {
         if (!isGameOver) {
             try {
                 humanPlayer.startTurn();
-            } catch (EmptyDeckException _) {
+            } catch (EmptyDeckException e) {
                 log("O teu baralho esgotou! Derrota!");
                 isGameOver = true;
                 winnerName = aiPlayer.getName();
@@ -120,7 +120,7 @@ public class GameEngine {
                 log("[Oponente] " + card.play(aiPlayer, humanPlayer, board));
                 checkWinConditions();
                 if (isGameOver) return;
-            } catch (InsufficientManaException _) {  }
+            } catch (InsufficientManaException e) {  }
         }
     }
 

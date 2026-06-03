@@ -62,6 +62,7 @@ public abstract class Player implements ITarget {
         return name;
     }
 
+    public int getCounterAttackDamage() { return 0; }
     public int getMaxHp()       { return MAX_HP; }
     public int getCurrentHp()   { return currentHp; }
     public int getMaxMana()     { return maxMana; }

@@ -21,7 +21,7 @@ public class SpellCard extends Card {
             return "usou " + name + " e recuperou " + effectValue + " de vida!";
         }
         opponent.receiveDamage(effectValue);
-        return "usou " + name + " e causou " + effectValue + " de dano a " + opponent.getName() + "!";
+        return "usou " + name + " — " + opponent.getName() + " sofreu " + effectValue + " de dano!";
     }
 
     @Override

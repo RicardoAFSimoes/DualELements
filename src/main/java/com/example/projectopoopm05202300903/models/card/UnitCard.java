@@ -54,8 +54,15 @@ public class UnitCard extends Card implements ITarget {
         currentHealth = Math.max(0, currentHealth - amount);
     }
 
+    public void receiveHealing(int amount) {
+        currentHealth = Math.min(maxHealth, currentHealth + amount);
+    }
+
     public boolean isDead() { return currentHealth <= 0; }
     public int getAttack() { return attack; }
+    public int getCurrentHealth() { return currentHealth; }
+    public int getMaxHealth() { return maxHealth; }
+    public int getCounterAttackDamage() { return getAttack(); }
     public void resetAttackStatus() { hasAttackedThisTurn = false; }
     public boolean hasAttackedThisTurn() { return hasAttackedThisTurn; }
 }

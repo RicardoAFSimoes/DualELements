@@ -17,7 +17,7 @@ class GameEngineTest {
 
     @BeforeEach
     void setUp() throws EmptyDeckException {
-        engine = new GameEngine("Jogador", _ -> {});
+        engine = new GameEngine("Jogador", msg -> {});
         engine.startGame();
     }
 
