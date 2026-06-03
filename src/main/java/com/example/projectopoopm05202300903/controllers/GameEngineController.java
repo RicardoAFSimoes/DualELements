@@ -169,7 +169,7 @@ public class GameEngineController {
             try {
                 SoundManager.playSound(SoundType.PLAY_CARD, 3);
                 engine.playCardFromHand(card);
-            } catch (InsufficientManaException _) {
+            } catch (InsufficientManaException e) {
                 logMessage("Mana insuficiente!");
             } finally {
                 playerHandBox.setDisable(false);

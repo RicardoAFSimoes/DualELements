@@ -15,7 +15,7 @@ class PlayerTest {
     @BeforeEach
     void setUp() {
         player = new HumanPlayer("Jogador");
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 20; i++)
             player.getDeck().addCard(new UnitCard("C" + i, 1, "", 1, 1));
     }
 
