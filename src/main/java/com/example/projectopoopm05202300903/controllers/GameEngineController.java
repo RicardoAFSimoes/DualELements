@@ -35,6 +35,13 @@ import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.scene.Node;
 
+/**
+ * Controlador responsável pela arena principal do jogo.
+ * Esta classe faz a ligação entre a interface gráfica JavaFX e o motor do jogo.
+ *
+ * Gere a apresentação das cartas, dos jogadores, do tabuleiro, do temporizador,
+ * do registo de combate, do menu de pausa e da página de fim de jogo.
+ */
 public class GameEngineController {
 
     private GameEngine engine;
@@ -73,6 +80,11 @@ public class GameEngineController {
     private boolean paused = false;
 
 
+    /**
+     * Método executado automaticamente quando o ficheiro FXML é carregado.
+     * Inicializa o motor do jogo, começa a partida, atualiza a interface,
+     * inicia o temporizador e ativa o atalho do menu de pausa.
+     */
     @FXML
     public void initialize() {
         engine = new GameEngine("Jogador", this::logMessage);
@@ -88,6 +100,11 @@ public class GameEngineController {
         SoundManager.playSound(SoundType.OPENING, 3);
     }
 
+    /**
+     * Atualiza todos os elementos visuais da arena de acordo com o estado atual do jogo.
+     * Atualiza dados dos jogadores, cartas, tabuleiro, botão de fim de turno
+     * e verifica se a página de fim de jogo deve ser apresentada.
+     */
     private void updateUI() {
         var humanPlayer = engine.getHumanPlayer();
         var aiPlayer    = engine.getAiPlayer();
@@ -113,6 +130,12 @@ public class GameEngineController {
         }
     }
 
+    /**
+     * Desenha as cartas da mão do jogador e da inteligência artificial.
+     * As cartas do jogador são apresentadas viradas para cima, enquanto as cartas
+     * da IA são apresentadas viradas para baixo.
+     */
+
     private void renderHand() {
         playerHandBox.getChildren().clear();
         for (Card card : engine.getHumanPlayer().getHand().getCards()) {
@@ -131,6 +154,10 @@ public class GameEngineController {
         }
     }
 
+    /**
+     * Desenha as unidades presentes no tabuleiro.
+     * Também associa eventos de clique às unidades do jogador e às unidades inimigas.
+     */
     private void renderBoards() {
         playerBoardBox.getChildren().clear();
         for (UnitCard unit : engine.getBoard().getUnits(PlayerType.PLAYER)) {
@@ -152,6 +179,14 @@ public class GameEngineController {
                 ? javafx.scene.Cursor.HAND : javafx.scene.Cursor.DEFAULT);
     }
 
+    /**
+     * Processa o clique numa carta da mão do jogador.
+     * Verifica se a carta pode ser jogada, executa a animação e depois chama
+     * o motor do jogo para aplicar o efeito da carta.
+     *
+     * @param card carta selecionada
+     * @param cardView representação visual da carta selecionada
+     */
     private void onHandCardClicked(Card card, CardView cardView) {
         if (paused || !engine.isHumanTurn() || engine.isGameOver()) return;
 
@@ -178,6 +213,14 @@ public class GameEngineController {
         });
     }
 
+    /**
+     * Executa uma animação visual quando uma carta é jogada.
+     * A carta desloca-se, aumenta ligeiramente de tamanho e desaparece parcialmente
+     * antes de a jogada ser aplicada.
+     *
+     * @param cardNode elemento visual da carta
+     * @param onFinished ação a executar após o fim da animação
+     */
     private void playCardAnimation(Node cardNode, Runnable onFinished) {
         double cardSceneX = cardNode.localToScene(cardNode.getBoundsInLocal()).getMinX();
         double cardSceneY = cardNode.localToScene(cardNode.getBoundsInLocal()).getMinY();
@@ -214,6 +257,13 @@ public class GameEngineController {
         animation.play();
     }
 
+    /**
+     * Processa o clique numa unidade do jogador no tabuleiro.
+     * Permite selecionar uma unidade para atacar ou remover a seleção atual.
+     *
+     * @param cardView representação visual da unidade
+     * @param unit unidade selecionada
+     */
     private void onPlayerBoardUnitClicked(CardView cardView, UnitCard unit) {
         if (paused || !engine.isHumanTurn() || engine.isGameOver()) return;
         if (unit.hasAttackedThisTurn()) {
@@ -234,6 +284,11 @@ public class GameEngineController {
         renderBoards();
     }
 
+    /**
+     * Processa o ataque a uma unidade inimiga.
+     *
+     * @param target unidade inimiga que será atacada
+     */
     private void onEnemyUnitClicked(UnitCard target) {
         if (paused || selectedBoardUnit == null || engine.isGameOver()) return;
         engine.processAttack(selectedBoardUnit, target);
@@ -241,6 +296,10 @@ public class GameEngineController {
         updateUI();
     }
 
+    /**
+     * Processa o ataque direto ao jogador controlado pela IA.
+     * O ataque direto só é permitido quando a IA não possui unidades no tabuleiro.
+     */
     private void onAttackAiPlayerDirect() {
         if (paused || selectedBoardUnit == null || engine.isGameOver()) return;
         if (!engine.getBoard().getUnits(PlayerType.AI).isEmpty()) {
@@ -252,6 +311,11 @@ public class GameEngineController {
         updateUI();
     }
 
+    /**
+     * Termina o turno do jogador humano.
+     * Depois de terminar o turno, o motor do jogo processa automaticamente
+     * o turno da inteligência artificial.
+     */
     @FXML
     private void handleEndTurn() {
         if (paused) return;
@@ -268,6 +332,9 @@ public class GameEngineController {
         }
     }
 
+    /**
+     * Limpa a seleção atual de cartas ou unidades no tabuleiro.
+     */
     private void clearBoardSelection() {
         if (selectedBoardView != null) selectedBoardView.setSelected(false);
         selectedBoardUnit = null;
@@ -275,6 +342,11 @@ public class GameEngineController {
         selectedHandView  = null;
     }
 
+    /**
+     * Adiciona uma mensagem ao registo de combate da interface.
+     *
+     * @param message mensagem a apresentar no registo de combate
+     */
     private void logMessage(String message) {
         Platform.runLater(() -> {
             combatLogArea.appendText(message + "\n");
@@ -282,6 +354,11 @@ public class GameEngineController {
         });
     }
 
+    /**
+     * Apresenta a página de fim de jogo.
+     * A página é configurada com base no vencedor da partida e no resultado
+     * obtido pelo jogador humano.
+     */
     private void showGameOverPage() {
         Platform.runLater(() -> {
             try {
@@ -352,6 +429,10 @@ public class GameEngineController {
         });
     }
 
+    /**
+     * Inicia ou reinicia o temporizador do turno.
+     * Quando o tempo chega a zero, o turno do jogador humano termina automaticamente.
+     */
     private void startTurnTimer() {
         if (turnTimer != null) {
             turnTimer.stop();
@@ -378,6 +459,9 @@ public class GameEngineController {
         turnTimer.play();
     }
 
+    /**
+     * Atualiza os textos dos temporizadores apresentados na interface.
+     */
     private void updateTimerLabels() {
         if (engine.isHumanTurn()) {
             playerTimerLabel.setText("Tempo: " + timeLeft + "s");
@@ -388,6 +472,11 @@ public class GameEngineController {
         }
     }
 
+    /**
+     * Configura os atalhos de teclado da arena.
+     * A tecla ESC abre ou fecha o menu de pausa.
+     * A tecla F11 alterna entre modo normal e ecrã inteiro.
+     */
     private void setupPauseMenuShortcut() {
         Platform.runLater(() -> {
             Scene scene = playerNameLabel.getScene();
@@ -415,6 +504,9 @@ public class GameEngineController {
         });
     }
 
+    /**
+     * Alterna entre jogo pausado e jogo em execução.
+     */
     private void togglePauseMenu() {
         if (engine.isGameOver()) return;
 
@@ -425,6 +517,9 @@ public class GameEngineController {
         }
     }
 
+    /**
+     * Pausa o jogo, apresenta o menu de pausa e interrompe o temporizador.
+     */
     private void pauseGame() {
         paused = true;
 
@@ -439,6 +534,9 @@ public class GameEngineController {
         endTurnButton.setDisable(true);
     }
 
+    /**
+     * Retoma o jogo, esconde o menu de pausa e volta a ativar o temporizador.
+     */
     private void resumeGame() {
         paused = false;
 
@@ -452,23 +550,39 @@ public class GameEngineController {
         endTurnButton.setDisable(engine.isGameOver() || !engine.isHumanTurn());
     }
 
+    /**
+     * Retoma a partida a partir do menu de pausa.
+     */
     @FXML
     private void handleResumeGame() {
         SoundManager.playSound(SoundType.BUTTON_CLICK, 1);
         resumeGame();
     }
 
+    /**
+     * Reinicia a partida a partir do menu de pausa.
+     */
     @FXML
     private void handleRestartGame() {
         SoundManager.playSound(SoundType.BUTTON_CLICK, 1);
         changeScene("/com/example/projectopoopm05202300903/views/game-arena.fxml");
     }
 
+    /**
+     * Encerra a aplicação a partir do menu de pausa.
+     */
     @FXML
     private void handleExitApplication() {
         Platform.exit();
     }
 
+    /**
+     * Muda a cena atual para o ficheiro FXML indicado.
+     * Mantém o tamanho da janela e tenta preservar o estado de ecrã inteiro
+     * ou maximizado.
+     *
+     * @param fxmlPath caminho do ficheiro FXML a carregar
+     */
     private void changeScene(String fxmlPath) {
         try {
             Stage stage = (Stage) playerNameLabel.getScene().getWindow();

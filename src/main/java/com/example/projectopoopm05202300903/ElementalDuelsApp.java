@@ -8,7 +8,21 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+
+/**
+ * Classe principal da aplicação JavaFX Elemental Duels.
+ * Esta classe é responsável por carregar a interface inicial do jogo
+ * e definir a janela principal da aplicação.
+ */
 public class ElementalDuelsApp extends Application {
+    /**
+     * Método chamado automaticamente pelo JavaFX ao iniciar a aplicação.
+     * Carrega o ficheiro FXML do menu inicial, cria a cena principal
+     * e define os atalhos de teclado para o modo de ecrã inteiro.
+     *
+     * @param stage janela principal da aplicação
+     * @throws IOException caso ocorra um erro ao carregar o ficheiro FXML
+     */
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(
@@ -17,6 +31,11 @@ public class ElementalDuelsApp extends Application {
 
         Scene scene = new Scene(fxmlLoader.load(), 600, 400);
 
+        /*
+         * Define atalhos de teclado para a janela principal:
+         * F11 alterna entre modo normal e ecrã inteiro.
+         * ESC sai do modo de ecrã inteiro, caso esteja ativo.
+         */
         scene.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.F11) {
                 stage.setFullScreenExitHint("");
