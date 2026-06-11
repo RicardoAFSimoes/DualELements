@@ -8,8 +8,18 @@ import javafx.util.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Classe responsável pela gestão dos efeitos sonoros da aplicação.
+ * Esta classe centraliza o carregamento e a reprodução dos sons utilizados no jogo,
+ * evitando que a lógica de áudio fique repetida em várias partes do projeto.
+ */
 public class SoundManager {
 
+    /**
+     * Enumeração que identifica os diferentes tipos de sons utilizados no jogo.
+     * Cada valor representa um momento específico onde pode ser reproduzido
+     * um efeito sonoro.
+     */
     public enum SoundType {
         OPENING,
         BUTTON_CLICK,
@@ -21,6 +31,13 @@ public class SoundManager {
     private static final Map<SoundType, AudioClip> sounds = new HashMap<>();
     private static boolean loaded = false;
 
+    /**
+     * Carrega um ficheiro de som a partir da pasta de recursos da aplicação.
+     * Caso o ficheiro não seja encontrado, é apresentada uma mensagem na consola.
+     *
+     * @param fileName nome do ficheiro de som a carregar
+     * @return AudioClip correspondente ao ficheiro carregado, ou null caso não exista
+     */
     private static AudioClip loadSound(String fileName) {
         var resource = SoundManager.class.getResource(
                 "/com/example/projectopoopm05202300903/sounds/" + fileName
@@ -34,6 +51,11 @@ public class SoundManager {
         return new AudioClip(resource.toExternalForm());
     }
 
+    /**
+     * Carrega todos os sons utilizados pela aplicação.
+     * O carregamento só é feito uma vez, evitando que os mesmos ficheiros
+     * sejam carregados repetidamente durante a execução do jogo.
+     */
     public static void loadSounds() {
         if (loaded) return;
 
@@ -46,6 +68,15 @@ public class SoundManager {
         loaded = true;
     }
 
+    /**
+     * Reproduz um som associado ao tipo indicado.
+     * Antes da reprodução, garante que os sons já foram carregados.
+     * Caso seja definido um tempo maior que zero, o som é interrompido
+     * após esse número de segundos.
+     *
+     * @param soundType tipo de som a reproduzir
+     * @param secondsToPlay duração máxima da reprodução em segundos
+     */
     public static void playSound(SoundType soundType, double secondsToPlay) {
         loadSounds();
 

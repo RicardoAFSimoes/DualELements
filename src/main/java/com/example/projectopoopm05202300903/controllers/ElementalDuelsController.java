@@ -12,7 +12,19 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Controlador responsável pelo menu inicial do jogo.
+ * Esta classe gere as ações realizadas na primeira janela da aplicação,
+ * nomeadamente iniciar uma nova partida ou sair do jogo.
+ */
 public class ElementalDuelsController {
+    /**
+     * Método executado quando o utilizador clica no botão para criar um novo jogo.
+     * Carrega a interface da arena de jogo, mantém o tamanho atual da janela
+     * e preserva o estado de ecrã inteiro ou maximizado, caso esteja ativo.
+     *
+     * @param event evento gerado pelo clique no botão
+     */
     @FXML
     protected void onCreateNewGameClick(ActionEvent event) {
         try {
@@ -34,6 +46,11 @@ public class ElementalDuelsController {
 
             Scene scene = new Scene(root, currentWidth, currentHeight);
 
+            /*
+             * Define atalhos de teclado para a arena:
+             * F11 alterna entre modo normal e ecrã inteiro.
+             * ESC sai do modo de ecrã inteiro, caso esteja ativo.
+             */
             scene.setOnKeyPressed(keyEvent -> {
                 if (keyEvent.getCode() == KeyCode.F11) {
                     stage.setFullScreen(!stage.isFullScreen());
@@ -50,6 +67,9 @@ public class ElementalDuelsController {
             stage.setScene(scene);
             stage.show();
 
+            /*
+             * Repõe o estado anterior da janela depois de carregar a nova cena.
+             */
             if (wasFullScreen) {
                 stage.setFullScreenExitHint("");
                 stage.setFullScreen(true);
@@ -67,6 +87,12 @@ public class ElementalDuelsController {
     }
 
 
+    /**
+     * Método executado quando o utilizador clica no botão para sair do jogo.
+     * Encerra a aplicação JavaFX.
+     *
+     * @param event evento gerado pelo clique no botão
+     */
     @FXML
     protected void onExitGameClick(ActionEvent event) {
         Platform.exit();
